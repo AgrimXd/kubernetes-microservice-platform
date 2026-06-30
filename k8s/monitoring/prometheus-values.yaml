@@ -1,0 +1,33 @@
+# Helm values for kube-prometheus-stack (Prometheus + Alertmanager)
+# Install with:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm install prometheus prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f k8s/monitoring/prometheus-values.yaml
+prometheus:
+  prometheusSpec:
+    serviceMonitorSelectorNilUsesHelmValues: false
+    retention: 7d
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
+
+alertmanager:
+  enabled: true
+
+additionalServiceMonitors:
+  - name: platform-services
+    selector:
+      matchExpressions:
+        - key: app
+          operator: In
+          values: ["user-service", "product-service", "order-service", "notification-service", "api-gateway"]
+    namespaceSelector:
+      matchNames: ["microservices-platform"]
+    endpoints:
+      - port: http
+        path: /actuator/prometheus
+        interval: 15s

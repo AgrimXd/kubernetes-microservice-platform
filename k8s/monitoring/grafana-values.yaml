@@ -1,0 +1,33 @@
+# Helm values for Grafana (bundled with kube-prometheus-stack, or standalone)
+# Install with:
+#   helm install grafana grafana/grafana -n monitoring -f k8s/monitoring/grafana-values.yaml
+adminUser: admin
+adminPassword: changeme-strong-password
+
+persistence:
+  enabled: true
+  size: 2Gi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-operated.monitoring.svc.cluster.local:9090
+        access: proxy
+        isDefault: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: platform
+        orgId: 1
+        folder: Platform
+        type: file
+        options:
+          path: /var/lib/grafana/dashboards/platform
+
+service:
+  type: ClusterIP

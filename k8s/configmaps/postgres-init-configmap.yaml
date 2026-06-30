@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-scripts
+  namespace: microservices-platform
+data:
+  init-databases.sql: |
+    CREATE DATABASE userdb;
+    CREATE DATABASE productdb;
+    CREATE DATABASE orderdb;
